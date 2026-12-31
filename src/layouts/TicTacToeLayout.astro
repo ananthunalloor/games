@@ -1,26 +1,14 @@
 ---
-import "../styles/global.css";
+import Layout, { type Props as LayoutProps } from "./Layout.astro";
+
+export type Props = Omit<LayoutProps, "bodyClass">;
+
+const { ...layoutProps } = Astro.props;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="generator" content={Astro.generator} />
-    <title>TicTacToe</title>
-  </head>
-  <body class="bg-gradient-to-r from-violet-200 to-pink-200">
-    <slot />
-  </body>
-</html>
-
-<style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-  }
-</style>
+<Layout
+  {...layoutProps}
+  bodyClass="bg-gradient-to-r from-violet-200 to-pink-200"
+>
+  <slot />
+</Layout>

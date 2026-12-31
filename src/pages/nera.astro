@@ -1,0 +1,13 @@
+---
+import TicTacToeLayout from "@/layouts/TicTacToeLayout.astro";
+
+import { Nera } from "../games/react/nera/nera";
+
+const title = "Nera (Coming Soon)";
+const description =
+  "Nera is a new browser game coming soon to Game Hub. Check back for updates.";
+---
+
+<TicTacToeLayout title={title} description={description} noindex>
+  <Nera client:only="react" />
+</TicTacToeLayout>

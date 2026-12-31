@@ -1,5 +1,6 @@
 import JSConfetti from "js-confetti";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+
 import { GameEndDialog } from "./game-end-dialog";
 
 type BoardType = Map<number, string>;
@@ -67,7 +68,7 @@ export const TicTacToe = () => {
             return newScores;
           });
           setWinner(currentPlayer);
-          jsConfetti.addConfetti({});
+          void jsConfetti.addConfetti({});
           setIsGameOver(true);
         }
       });

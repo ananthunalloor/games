@@ -1,9 +1,28 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import { TicTacToe as G } from "../games/react/tic-tac-toe/tic-tac-toe";
 import TicTacToeLayout from "@/layouts/TicTacToeLayout.astro";
+
+import { TicTacToe as G } from "../games/react/tic-tac-toe/tic-tac-toe";
+
+const title = "Play Tic Tac Toe Online Free";
+const description =
+  "Play classic 2-player Tic Tac Toe online for free in your browser. Fast, responsive, and no signup required.";
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "Game",
+  name: "Tic Tac Toe",
+  description,
+  genre: "Board game",
+  numberOfPlayers: "2",
+  isAccessibleForFree: true,
+  url: new URL("/tic-tac-toe", Astro.site).toString(),
+};
 ---
 
-<TicTacToeLayout>
+<TicTacToeLayout
+  title={title}
+  description={description}
+  structuredData={structuredData}
+>
   <G client:only="react" />
 </TicTacToeLayout>
