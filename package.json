@@ -13,7 +13,6 @@
     "format:check": "oxfmt --check ."
   },
   "dependencies": {
-    "@astrojs/partytown": "^2.1.4",
     "@astrojs/react": "^4.3.0",
     "@astrojs/sitemap": "^3.4.1",
     "@astrojs/solid-js": "^5.1.0",

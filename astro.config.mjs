@@ -1,7 +1,6 @@
 // @ts-check
 import { fileURLToPath } from "node:url";
 
-import partytown from "@astrojs/partytown";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import solidJs from "@astrojs/solid-js";
@@ -21,7 +20,6 @@ export default defineConfig({
       // Exclude pages marked `noindex` (unfinished games) from the sitemap.
       filter: (page) => !page.includes("/nera"),
     }),
-    partytown(),
   ],
 
   vite: {

@@ -20,7 +20,8 @@ const winCombinations = [
 ];
 
 export const TicTacToe = () => {
-  const jsConfetti = new JSConfetti();
+  // Create the confetti instance once instead of on every render.
+  const [jsConfetti] = useState(() => new JSConfetti());
   const initialPlayer = useRef<string>(Math.random() < 0.5 ? player1 : player2);
 
   const [isGameOver, setIsGameOver] = useState(false);
@@ -37,7 +38,7 @@ export const TicTacToe = () => {
 
   const switchPlayer = useCallback(() => {
     setCurrentPlayer((prev) => (prev === player1 ? player2 : player1));
-  }, [setCurrentPlayer]);
+  }, []);
 
   const resetGame = useCallback(() => {
     setIsGameOver(false);
@@ -46,58 +47,54 @@ export const TicTacToe = () => {
     initialPlayer.current =
       initialPlayer.current === player1 ? player2 : player1;
     setCurrentPlayer(initialPlayer.current);
-  }, [setBoard, setCurrentPlayer]);
+  }, []);
 
   const checkWin = useCallback(
     (currentBoard: BoardType) => {
       if (currentBoard.size < 5) return;
-      winCombinations.forEach((combination) => {
-        const [a, b, c] = combination;
-        console.log(combination, a, b, c);
-        if (
+
+      const hasWon = winCombinations.some(
+        ([a, b, c]) =>
           currentBoard.get(a) === currentPlayer &&
           currentBoard.get(b) === currentPlayer &&
           currentBoard.get(c) === currentPlayer
-        ) {
-          setPlayerScores((prev) => {
-            const newScores = new Map(prev);
-            newScores.set(
-              currentPlayer,
-              (newScores.get(currentPlayer) || 0) + 1
-            );
-            return newScores;
-          });
-          setWinner(currentPlayer);
-          void jsConfetti.addConfetti({});
-          setIsGameOver(true);
-        }
-      });
+      );
+
+      if (hasWon) {
+        setPlayerScores((prev) => {
+          const newScores = new Map(prev);
+          newScores.set(currentPlayer, (newScores.get(currentPlayer) ?? 0) + 1);
+          return newScores;
+        });
+        setWinner(currentPlayer);
+        void jsConfetti.addConfetti({});
+        setIsGameOver(true);
+        return;
+      }
+
       if (currentBoard.size === 9) {
         setIsGameOver(true);
         setWinner(null);
       }
     },
-    [currentPlayer, setPlayerScores, resetGame]
+    [currentPlayer, jsConfetti]
   );
 
   const handleClick = useCallback(
     (index: number) => {
-      if (board.get(index) !== undefined) {
+      if (isGameOver || board.has(index)) {
         return;
       }
-      setBoard((prev) => {
-        const newMap = new Map(prev);
-        newMap.set(index, currentPlayer);
-        checkWin(newMap);
-        return newMap;
-      });
+      const newBoard = new Map(board);
+      newBoard.set(index, currentPlayer);
+      setBoard(newBoard);
+      checkWin(newBoard);
       switchPlayer();
     },
-    [switchPlayer, currentPlayer, board, setBoard, checkWin]
+    [board, currentPlayer, isGameOver, checkWin, switchPlayer]
   );
 
   const restartGameHandler = useCallback(() => {
-    setIsGameOver(false);
     setPlayerScores(
       new Map<string, number>([
         [player1, 0],
@@ -105,12 +102,11 @@ export const TicTacToe = () => {
       ])
     );
     resetGame();
-  }, [setIsGameOver, setPlayerScores, resetGame]);
+  }, [resetGame]);
 
   const nextGameHandler = useCallback(() => {
-    setIsGameOver(false);
     resetGame();
-  }, [setIsGameOver, resetGame]);
+  }, [resetGame]);
 
   return (
     <div className="flex flex-col items-center h-full max-w-sm md:max-w-lg mx-auto gap-4">
@@ -152,14 +148,21 @@ export const TicTacToe = () => {
           }`}
         >
           {[...Array(9)].map((_, index) => (
-            <div
+            <button
               key={`tic-tac-toe-grid-${index}`}
-              className={`flex items-center justify-center border border-gray-500/50 ${
-                board.get(index) !== undefined
-                  ? "hover:cursor-not-allowed"
-                  : "hover:cursor-pointer hover:bg-gray-50/50 "
-              }`}
+              type="button"
+              disabled={board.has(index)}
               onClick={() => handleClick(index)}
+              aria-label={
+                board.has(index)
+                  ? `Cell ${index + 1}, occupied by ${board.get(index)}`
+                  : `Cell ${index + 1}, empty`
+              }
+              className={`flex w-full items-center justify-center border border-gray-500/50 bg-transparent ${
+                board.has(index)
+                  ? "cursor-not-allowed"
+                  : "cursor-pointer hover:bg-gray-50/50"
+              }`}
             >
               <p
                 className={`text-6xl text-shadow-md ${
@@ -170,7 +173,7 @@ export const TicTacToe = () => {
               >
                 {board.get(index)}
               </p>
-            </div>
+            </button>
           ))}
         </div>
       </div>
